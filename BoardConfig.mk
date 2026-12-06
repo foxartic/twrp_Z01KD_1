@@ -107,7 +107,7 @@ TARGET_RECOVERY_DEVICE_MODULES := \
     qseecomd
 
 TW_RECOVERY_ADDITIONAL_RELINK_FILES := \
-    $(OUT)/system/lib64/libbinder.so \
-    $(OUT)/system/lib64/libgui.so \
-    $(OUT)/system/lib64/libui.so \
-    $(OUT)/system/bin/qseecomd
+    $(PRODUCT_OUT)/system/lib64/libbinder.so \
+    $(PRODUCT_OUT)/system/lib64/libgui.so \
+    $(PRODUCT_OUT)/system/lib64/libui.so \
+    $(PRODUCT_OUT)/system/bin/qseecomd
