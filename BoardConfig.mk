@@ -95,6 +95,10 @@ TW_USE_TOOLBOX := true
 
 TW_INCLUDE_CRYPTO := true
 TARGET_HW_DISK_ENCRYPTION := true
+# bootable/recovery crypto/fde falls back to device/qcom/common/cryptfs_hw
+# when TARGET_CRYPTFS_HW_PATH is unset; this tree has no common tree, and the
+# headers live in the synced vendor/qcom/opensource/cryptfs_hw project.
+TARGET_CRYPTFS_HW_PATH := vendor/qcom/opensource/cryptfs_hw
 TARGET_PROVIDES_KEYMASTER := true
 TARGET_KEYMASTER_WAIT_FOR_QSEE := true
 RECOVERY_SDCARD_ON_DATA := true
