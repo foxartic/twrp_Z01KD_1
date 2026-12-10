@@ -99,11 +99,17 @@ TW_EXCLUDE_DEFAULT_USB_INIT := true
 
 # TWRP Configuration
 TW_THEME := portrait_hdpi
-TW_EXTRA_LANGUAGES := true
+# English only: with OrangeFox's extra binaries the image was 520 KB over
+# the 32 MiB recovery partition (34,074,624 > 33,554,432 in run 48569383602).
+TW_EXTRA_LANGUAGES := false
 TW_SCREEN_BLANK_ON_BOOT := true
 TW_NO_SCREEN_BLANK := true
 TW_INPUT_BLACKLIST := "hbtp_vm"
-TW_USE_TOOLBOX := true
+# toybox (already in the ramdisk for init) instead of the separate toolbox
+# binary; saves space and matches twrp-11 defaults.
+TW_USE_TOOLBOX := false
+# No exFAT FUSE in recovery (SD stays vfat); saves space for the 32 MiB limit.
+TW_EXCLUDE_EXFAT := true
 
 TW_INCLUDE_CRYPTO := true
 # ROM /data is FBE v1 (ext4 fscrypt; kernel has no fs/crypto v2). Enable the
