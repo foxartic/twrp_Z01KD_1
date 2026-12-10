@@ -131,8 +131,13 @@ TARGET_KEYMASTER_WAIT_FOR_QSEE := true
 RECOVERY_SDCARD_ON_DATA := true
 TARGET_RECOVERY_QCOM_RTC_FIX := true
 
+# libbootctrl + android.hardware.boot@1.0 must be in the ramdisk: the recovery
+# binary links them directly, and without them it exits at launch with
+# 'library "android.hardware.boot@1.0.so" not found' (UI never starts, logo hang).
 TARGET_RECOVERY_DEVICE_MODULES := \
     libbinder \
+    libbootctrl \
+    android.hardware.boot@1.0 \
     libgui \
     libui \
     qseecomd
