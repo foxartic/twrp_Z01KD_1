@@ -24,8 +24,9 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/languages_full.mk)
 # Inherit from ASUS_Z01KD_1 device
 $(call inherit-product, device/asus/Z01K/device.mk)
 
-# Inherit some common Omni stuff.
-$(call inherit-product, vendor/pb/config/common.mk)
+# Inherit from OrangeFox/TWRP common stuff (fox_11.0 vendor/twrp, patched by
+# the OrangeFox sync script; the PitchBlack vendor/pb tree does not exist here).
+$(call inherit-product, vendor/twrp/config/common.mk)
 
 # Device identifier. This must come after all inclusions
 PRODUCT_DEVICE := Z01K

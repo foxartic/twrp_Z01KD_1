@@ -47,7 +47,9 @@ BOARD_SYSTEMIMAGE_PARTITION_TYPE := ext4
 BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
 TARGET_USERIMAGES_USE_EXT4 := true
-TARGET_USERIMAGES_USE_F2FS := true
+# ext4 only: the stock prebuilt recovery kernel has no F2FS support, so
+# formatting /data as F2FS leaves it unmountable by recovery and ROM alike.
+TARGET_USERIMAGES_USE_F2FS := false
 TARGET_COPY_OUT_VENDOR := vendor
 
 # Kernel
@@ -107,6 +109,12 @@ TW_INCLUDE_CRYPTO := true
 # ROM /data is FBE v1 (ext4 fscrypt; kernel has no fs/crypto v2). Enable the
 # TWRP fscrypt decryption path so PBRP can unlock credential-encrypted data.
 TW_INCLUDE_CRYPTO_FBE := true
+
+# OrangeFox (fox_11.0)
+OF_AB_DEVICE := 0
+OF_KEEP_DM_VERITY := 1
+OF_DONT_PATCH_ENCRYPTED_DEVICE := 1
+OF_NO_TREBLE_ENCRYPTION := 1
 TARGET_HW_DISK_ENCRYPTION := true
 # bootable/recovery crypto/fde falls back to device/qcom/common/cryptfs_hw
 # when TARGET_CRYPTFS_HW_PATH is unset; this tree has no common tree, and the
