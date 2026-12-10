@@ -81,6 +81,16 @@ TARGET_SCREEN_WIDTH := 1080
 TARGET_SCREEN_HEIGHT := 1920
 TARGET_SCREEN_DENSITY := 480
 
+# PBRP's minimal manifest removes platform/external/roboto-fonts and
+# platform/external/noto-fonts (see remove-minimal.xml), but build/make still
+# generates the AOSP recovery text images whenever TARGET_RECOVERY_UI_SCREEN_WIDTH
+# is non-empty - and it defaults to 1080 here because TARGET_SCREEN_DENSITY is
+# 480 (xxhdpi). RecoveryImageGenerator then aborts with
+# "Can not find the font file Roboto-Regular for language en" and the build
+# dies at 83%. TWRP draws its own UI and never uses those PNGs, so leave the
+# width empty and the whole recovery_text_res step is skipped.
+TARGET_RECOVERY_UI_SCREEN_WIDTH :=
+
 # Recovery
 RECOVERY_VARIANT := twrp
 TW_EXCLUDE_DEFAULT_USB_INIT := true
