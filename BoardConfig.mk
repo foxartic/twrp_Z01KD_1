@@ -104,6 +104,9 @@ TW_INPUT_BLACKLIST := "hbtp_vm"
 TW_USE_TOOLBOX := true
 
 TW_INCLUDE_CRYPTO := true
+# ROM /data is FBE v1 (ext4 fscrypt; kernel has no fs/crypto v2). Enable the
+# TWRP fscrypt decryption path so PBRP can unlock credential-encrypted data.
+TW_INCLUDE_CRYPTO_FBE := true
 TARGET_HW_DISK_ENCRYPTION := true
 # bootable/recovery crypto/fde falls back to device/qcom/common/cryptfs_hw
 # when TARGET_CRYPTFS_HW_PATH is unset; this tree has no common tree, and the
