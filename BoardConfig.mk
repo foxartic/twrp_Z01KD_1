@@ -127,8 +127,10 @@ TARGET_RECOVERY_QCOM_RTC_FIX := true
 # Also shipped as prebuilts for the same reason (transitive deps of
 # recovery-binary libraries): libasyncio.so (libtwrpmtp-ffs.so),
 # libcryptfs_hw.so + vendor.qti.hardware.cryptfshw@1.0.so
-# (libcryptfsfde.so), libandroidicu.so + libicuuc.so + libicui18n.so
-# (libxml2.so).
+# (libcryptfsfde.so). libandroidicu.so is a stub (3 KB assembler
+# no-ops exporting only the 7 ucnv_*_android@@LIBANDROIDICU_EXTERNAL_1
+# symbols libxml2 references); the real ICU chain
+# (libicuuc/libicui18n, ~4.5 MB) is intentionally not shipped.
 TARGET_RECOVERY_DEVICE_MODULES := \
     libbinder \
     libgui \
