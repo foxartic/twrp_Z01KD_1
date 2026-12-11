@@ -124,6 +124,11 @@ TARGET_RECOVERY_QCOM_RTC_FIX := true
 # recovery_available in the twrp-11 manifest; libbootctrl is not built
 # for this non-A/B device). A full DT_NEEDED audit shows these two are
 # the only missing libraries.
+# Also shipped as prebuilts for the same reason (transitive deps of
+# recovery-binary libraries): libasyncio.so (libtwrpmtp-ffs.so),
+# libcryptfs_hw.so + vendor.qti.hardware.cryptfshw@1.0.so
+# (libcryptfsfde.so), libandroidicu.so + libicuuc.so + libicui18n.so
+# (libxml2.so).
 TARGET_RECOVERY_DEVICE_MODULES := \
     libbinder \
     libgui \
