@@ -18,6 +18,5 @@
 
 LOCAL_PATH := device/asus/Z01K
 
-TARGET_PREBUILT_KERNEL := device/asus/Z01K/zImage
-PRODUCT_COPY_FILES += \
-    $(TARGET_PREBUILT_KERNEL):kernel
+# Kernel is built from source (TARGET_KERNEL_SOURCE in BoardConfig.mk,
+# cloned into kernel/asus/Z01KD_1 by the build workflow); no prebuilt zImage.

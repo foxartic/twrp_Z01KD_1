@@ -60,11 +60,14 @@ BOARD_KERNEL_PAGESIZE := 4096
 BOARD_RAMDISK_OFFSET := 0x01000000
 BOARD_KERNEL_TAGS_OFFSET := 0x00000100
 BOARD_FLASH_BLOCK_SIZE := 262144 
-BOARD_KERNEL_IMAGE_NAME := 
+BOARD_KERNEL_IMAGE_NAME := Image.gz-dtb
 TARGET_KERNEL_ARCH := arm64
 TARGET_KERNEL_HEADER_ARCH := arm64
-TARGET_KERNEL_SOURCE := kernel/asus/ASUS_Z01KD_1
-TARGET_KERNEL_CONFIG := ASUS_Z01KD_1_defconfig
+# Kernel built from source (kernel/asus/Z01KD_1, cloned by the OFRP workflow
+# at kernel/asus/Z01KD_1) instead of the prebuilt stock zImage. This is the
+# same source/defconfig the ROM uses (lineage-a11 branch).
+TARGET_KERNEL_SOURCE := kernel/asus/Z01KD_1
+TARGET_KERNEL_CONFIG := ze554kl-user-sdm660-perf_defconfig
 
 # Bootloader
 TARGET_NO_BOOTLOADER := true
