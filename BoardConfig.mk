@@ -131,14 +131,18 @@ TARGET_KEYMASTER_WAIT_FOR_QSEE := true
 RECOVERY_SDCARD_ON_DATA := true
 TARGET_RECOVERY_QCOM_RTC_FIX := true
 
-# libbootctrl/boot@1.0 are NOT pulled in via TARGET_RECOVERY_DEVICE_MODULES:
-# libbootctrl is not built at all for this non-A/B device, and the boot@1.0
-# HIDL library is not recovery_available in the twrp-11 manifest, so the
-# module entries were silently ignored. The recovery binary links
-# android.hardware.boot@1.0.so and android.hardware.boot@1.1.so directly
-# and exits at launch without them ('library "...so" not found'), so both
-# libraries are shipped as prebuilts in recovery/root/system/lib64/ instead
-# (copied from the crDroid ROM build output; all their deps are in the ramdisk).
+# Several libraries the recovery binary links directly are not
+# recovery_available in the twrp-11 manifest (and libbootctrl is not built
+# at all for this non-A/B device), so TARGET_RECOVERY_DEVICE_MODULES cannot
+# pull them in. Without them the binary exits at launch ('library "...so"
+# not found') and no UI ever starts. They are shipped as prebuilts in
+# recovery/root/system/lib64/ instead (from the crDroid ROM build output):
+#   android.hardware.boot@1.0.so, android.hardware.boot@1.1.so,
+#   libasyncio.so, libcryptfs_hw.so + vendor.qti.hardware.cryptfshw@1.0.so,
+#   libandroidicu.so + libicuuc.so + libicui18n.so (ART apex)
+# libgui/libui are intentionally NOT shipped: only the optional
+# lib-sec-disp secure-display path needs them (dlopen-time, not startup;
+# the working orig-kernel recovery also lacks them).
 TARGET_RECOVERY_DEVICE_MODULES := \
     libbinder \
     libgui \
