@@ -117,6 +117,12 @@ TARGET_KEYMASTER_WAIT_FOR_QSEE := true
 RECOVERY_SDCARD_ON_DATA := true
 TARGET_RECOVERY_QCOM_RTC_FIX := true
 
+# android.hardware.boot@1.0.so is shipped as a prebuilt in
+# recovery/root/system/lib64/: the recovery binary links it directly and
+# exits at launch without it ('library "android.hardware.boot@1.0.so" not
+# found'). It cannot come via TARGET_RECOVERY_DEVICE_MODULES (not
+# recovery_available in the twrp-11 manifest; libbootctrl is not built
+# for this non-A/B device).
 TARGET_RECOVERY_DEVICE_MODULES := \
     libbinder \
     libgui \
