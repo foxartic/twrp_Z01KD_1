@@ -135,9 +135,10 @@ TARGET_RECOVERY_QCOM_RTC_FIX := true
 # libbootctrl is not built at all for this non-A/B device, and the boot@1.0
 # HIDL library is not recovery_available in the twrp-11 manifest, so the
 # module entries were silently ignored. The recovery binary links
-# android.hardware.boot@1.0.so directly and exits at launch without it
-# ('library "android.hardware.boot@1.0.so" not found'), so the library is
-# shipped as a prebuilt in recovery/root/system/lib64/ instead.
+# android.hardware.boot@1.0.so and android.hardware.boot@1.1.so directly
+# and exits at launch without them ('library "...so" not found'), so both
+# libraries are shipped as prebuilts in recovery/root/system/lib64/ instead
+# (copied from the crDroid ROM build output; all their deps are in the ramdisk).
 TARGET_RECOVERY_DEVICE_MODULES := \
     libbinder \
     libgui \
