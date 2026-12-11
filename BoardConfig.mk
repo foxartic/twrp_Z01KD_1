@@ -131,13 +131,15 @@ TARGET_KEYMASTER_WAIT_FOR_QSEE := true
 RECOVERY_SDCARD_ON_DATA := true
 TARGET_RECOVERY_QCOM_RTC_FIX := true
 
-# libbootctrl + android.hardware.boot@1.0 must be in the ramdisk: the recovery
-# binary links them directly, and without them it exits at launch with
-# 'library "android.hardware.boot@1.0.so" not found' (UI never starts, logo hang).
+# libbootctrl/boot@1.0 are NOT pulled in via TARGET_RECOVERY_DEVICE_MODULES:
+# libbootctrl is not built at all for this non-A/B device, and the boot@1.0
+# HIDL library is not recovery_available in the twrp-11 manifest, so the
+# module entries were silently ignored. The recovery binary links
+# android.hardware.boot@1.0.so directly and exits at launch without it
+# ('library "android.hardware.boot@1.0.so" not found'), so the library is
+# shipped as a prebuilt in recovery/root/system/lib64/ instead.
 TARGET_RECOVERY_DEVICE_MODULES := \
     libbinder \
-    libbootctrl \
-    android.hardware.boot@1.0 \
     libgui \
     libui \
     qseecomd
