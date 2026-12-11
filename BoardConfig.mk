@@ -140,7 +140,10 @@ TARGET_RECOVERY_QCOM_RTC_FIX := true
 # recovery/root/system/lib64/ instead (from the crDroid ROM build output):
 #   android.hardware.boot@1.0.so, android.hardware.boot@1.1.so,
 #   libasyncio.so, libcryptfs_hw.so + vendor.qti.hardware.cryptfshw@1.0.so,
-#   libandroidicu.so + libicuuc.so + libicui18n.so (ART apex)
+#   libandroidicu.so STUB (3 KB assembler no-ops exporting only the 7
+#   ucnv_*_android@@LIBANDROIDICU_EXTERNAL_1 symbols libxml2 references;
+#   the real ICU chain does not fit and recovery needs no non-UTF8 XML
+#   conversion). libicuuc/libicui18n are intentionally not shipped.
 # libgui/libui are intentionally NOT shipped: only the optional
 # lib-sec-disp secure-display path needs them (dlopen-time, not startup;
 # the working orig-kernel recovery also lacks them).
