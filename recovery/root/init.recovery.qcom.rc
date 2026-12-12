@@ -9,7 +9,6 @@ on init
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
     start bcb_clear
-    exec /system/bin/sh -c "dd if=/dev/zero of=/dev/block/bootdevice/by-name/misc bs=32 count=1 conv=notrunc"
 
 # Clear a stale BCB "boot-recovery" command so the next reboot (including
 # host-side adb/fastboot reboot) boots Android instead of looping back
@@ -21,8 +20,12 @@ on init
 # recovery UI/sideload instead. See device README (BCB troubleshooting).
 # Hooked on "on init" (post-fs-data kept as backup): in temp-boot tests
 # the post-fs-data form never ran (init.svc.bcb_clear never appeared),
-# while this file's on-init USB block demonstrably executes.
-service bcb_clear /system/bin/sh -c "for i in 1 2 3 4 5 6 7 8 9 10; do test -e /dev/block/bootdevice/by-name/misc && break; sleep 1; done; dd if=/dev/zero of=/dev/block/bootdevice/by-name/misc bs=32 count=1 conv=notrunc"
+# while this file's on-init USB block demonstrably executes. No direct
+# exec here: the by-name node may not exist yet at that instant (the
+# service waits/retries instead). The 3s delay lets the recovery binary
+# read BCB arguments (OTA-from-OS/--wipe_data) before the command field
+# is cleared; only the 32-byte command is zeroed, args bytes untouched.
+service bcb_clear /system/bin/sh -c "for i in 1 2 3 4 5 6 7 8 9 10; do test -b /dev/block/bootdevice/by-name/misc && break; sleep 1; done; test -b /dev/block/bootdevice/by-name/misc || exit 0; sleep 3; dd if=/dev/zero of=/dev/block/bootdevice/by-name/misc bs=32 count=1 conv=notrunc"
     oneshot
     disabled
     user root
