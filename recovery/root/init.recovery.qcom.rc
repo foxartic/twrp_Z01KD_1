@@ -8,3 +8,14 @@ on init
     setprop sys.usb.controller ${ro.boot.usbcontroller}
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+
+# Clear a stale BCB "boot-recovery" command so the next reboot (including
+# host-side adb/fastboot reboot) boots Android instead of looping back
+# into recovery. This bootloader does not clear the command after
+# consuming it, and recovery operations keep rewriting it. Clearing only
+# the 32-byte command field leaves the rest of misc untouched. Trade-off:
+# BCB-passed arguments (OpenRecoveryScript, OTA-from-OS) are not consumed
+# by the recovery binary when they arrive this way - users flash via the
+# recovery UI/sideload instead. See device README (BCB troubleshooting).
+on post-fs-data
+    exec_background - root sh -c "dd if=/dev/zero of=/dev/block/bootdevice/by-name/misc bs=32 count=1 conv=notrunc"
