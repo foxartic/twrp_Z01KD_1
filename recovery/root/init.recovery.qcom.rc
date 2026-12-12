@@ -17,5 +17,11 @@ on init
 # BCB-passed arguments (OpenRecoveryScript, OTA-from-OS) are not consumed
 # by the recovery binary when they arrive this way - users flash via the
 # recovery UI/sideload instead. See device README (BCB troubleshooting).
+service bcb_clear /system/bin/sh -c "dd if=/dev/zero of=/dev/block/bootdevice/by-name/misc bs=32 count=1 conv=notrunc"
+    oneshot
+    disabled
+    user root
+    group root
+
 on post-fs-data
-    exec_background - root sh -c "dd if=/dev/zero of=/dev/block/bootdevice/by-name/misc bs=32 count=1 conv=notrunc"
+    start bcb_clear
