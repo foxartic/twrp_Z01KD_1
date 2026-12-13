@@ -2,10 +2,11 @@
 /system             ext4      /dev/block/bootdevice/by-name/system                                  flags=display="System";backup=1;
 /system_image       emmc      /dev/block/bootdevice/by-name/system                                  flags=display="System image";backup=1;flashimg=1;
 /cache              ext4      /dev/block/bootdevice/by-name/cache                                   flags=display="Cache";
-# /data is FBE v1 (fileencryption=aes-256-xts:aes-256-cts:v1 in the ROM
-# fstab.qcom; no metadata partition on this device). No dm-crypt footer:
-# drop encryptable=footer and the 16 KiB footer length.
-/data               ext4      /dev/block/bootdevice/by-name/userdata                                flags=display="Data";fileencryption=aes-256-xts:aes-256-cts:v1;
+# /data uses footer FDE (encryptable=footer in the ROM fstab.qcom).
+# FBE was removed after hardware testing (clean installs stall in
+# post-fs-data before vold creates /data/metadata). Do not add a
+# fileencryption flag here until the ROM returns to FBE.
+/data               ext4      /dev/block/bootdevice/by-name/userdata                                flags=display="Data";
 /boot               emmc      /dev/block/bootdevice/by-name/boot                                    flags=display="Boot";backup=1;flashimg=1;
 /recovery           emmc      /dev/block/bootdevice/by-name/recovery                                flags=display="Recovery";backup=1;flashimg=1;
 /misc               emmc      /dev/block/bootdevice/by-name/misc                                    flags=display="Misc";backup=1;flashimg=1;
