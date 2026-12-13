@@ -35,10 +35,13 @@ on init
 # boot-time clear makes host adb-reboot legs pass, UI exit loops),
 # so a one-time clear at boot is not enough. The watcher polls the
 # first BCB byte ('b'=0x62 means armed) every second for the whole
-# recovery session and re-clears; within the first 15s of uptime it
-# delays 3s so the binary can consume BCB args (OTA-from-OS /
-# --wipe_data) at startup, after that it clears immediately.
-service bcb_clear /system/bin/sh -c "M=/dev/block/bootdevice/by-name/misc; for i in 1 2 3 4 5 6 7 8 9 10; do test -b $M && break; sleep 1; done; while test -b $M; do B=$(dd if=$M bs=1 count=1 2>/dev/null | od -An -tx1); case $B in *62*) UP=$(cut -d. -f1 /proc/uptime); test $UP -lt 15 && sleep 3; dd if=/dev/zero of=$M bs=32 count=1 conv=notrunc 2>/dev/null;; esac; sleep 1; done"
+# recovery session and re-clears. A single 3s delay after service
+# start covers the entry case (binary consumes BCB args
+# OTA-from-OS/--wipe_data at startup); later re-arms clear at once.
+# Literal paths only, no shell variables: init's rc property
+# expansion mangles $VAR/$(...) in service args (service exited
+# with status 6 in a restart loop when variables were used).
+service bcb_clear /system/bin/sh -c "for i in 1 2 3 4 5 6 7 8 9 10; do test -b /dev/block/bootdevice/by-name/misc && break; sleep 1; done; sleep 3; while test -b /dev/block/bootdevice/by-name/misc; do dd if=/dev/block/bootdevice/by-name/misc bs=1 count=1 2>/dev/null | od -An -tx1 | grep -q 62 && dd if=/dev/zero of=/dev/block/bootdevice/by-name/misc bs=32 count=1 conv=notrunc 2>/dev/null; sleep 1; done"
     disabled
     user root
     group root
