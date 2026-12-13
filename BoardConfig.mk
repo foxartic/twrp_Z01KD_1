@@ -114,9 +114,10 @@ TW_USE_TOOLBOX := false
 TW_EXCLUDE_EXFAT := true
 
 TW_INCLUDE_CRYPTO := true
-# ROM /data uses footer FDE (encryptable=footer); FBE was removed after
-# hardware testing (clean installs stall before vold creates
-# /data/metadata). No TW_INCLUDE_CRYPTO_FBE until FBE returns.
+# ROM /data is FBE v1 (ext4 fscrypt, software AES-XTS/CTS; kernel PFK/ICE
+# off). Enable the TWRP fscrypt decryption path so recovery can unlock
+# credential-encrypted data with the shipped keymaster stack.
+TW_INCLUDE_CRYPTO_FBE := true
 
 # OrangeFox (fox_11.0)
 OF_AB_DEVICE := 0
