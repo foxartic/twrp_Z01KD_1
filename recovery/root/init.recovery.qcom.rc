@@ -9,6 +9,7 @@ on init
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
     start bcb_clear
+    start keymaster-3-0
 
 # Clear a stale BCB so the next reboot (including host adb/fastboot and
 # UI Reboot > System) boots Android instead of looping back into recovery.
@@ -49,3 +50,14 @@ service bcb_clear /system/bin/sh -c "for i in 1 2 3 4 5 6 7 8 9 10; do test -b /
 
 on post-fs-data
     start bcb_clear
+
+# FBE decryption: register the keymaster HAL in recovery. The DE key in
+# /data/unencrypted/key is keymaster-wrapped; without this service
+# fscrypt_initialize_systemwide_keys() fails and /data stays ciphertext
+# (gibberish filenames). The shipped vendor rc is not imported by recovery
+# init (no class_start early_hal), so define/start it explicitly.
+service keymaster-3-0 /vendor/bin/hw/android.hardware.keymaster@3.0-service
+    user system
+    group system drmrpc
+    seclabel u:r:recovery:s0
+    disabled
