@@ -10,21 +10,21 @@ on init
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
     start bcb_clear
 
-# Clear a stale BCB "boot-recovery" command so the next reboot (including
-# host-side adb/fastboot reboot) boots Android instead of looping back
-# into recovery. This bootloader does not clear the command after
-# consuming it, and recovery operations keep rewriting it. Clearing only
-# the 32-byte command field leaves the rest of misc untouched. Trade-off:
-# BCB-passed arguments (OpenRecoveryScript, OTA-from-OS) are not consumed
-# by the recovery binary when they arrive this way - users flash via the
-# recovery UI/sideload instead. See device README (BCB troubleshooting).
+# Clear a stale BCB so the next reboot (including host adb/fastboot and
+# UI Reboot > System) boots Android instead of looping back into recovery.
+# Verified on hardware: the bootloader obeys BCB ARGS (offset 64+) too -
+# "--reason=init_user0_failed" kept re-entering recovery even with a zero
+# command field. So clear the whole BCB area (832 bytes), not just the
+# 32-byte command. Trade-off: BCB-passed arguments (OpenRecoveryScript,
+# OTA-from-OS) are discarded - users flash via recovery UI/sideload.
+# See device README (BCB troubleshooting).
 # Hooked on "on init" (post-fs-data kept as backup): in temp-boot tests
 # the post-fs-data form never ran (init.svc.bcb_clear never appeared),
 # while this file's on-init USB block demonstrably executes. No direct
 # exec here: the by-name node may not exist yet at that instant (the
 # service waits/retries instead). The 3s delay lets the recovery binary
 # read BCB arguments (OTA-from-OS/--wipe_data) before the command field
-# is cleared; only the 32-byte command is zeroed, args bytes untouched.
+# is cleared; the entire BCB (832 bytes) is zeroed, including args.
 # seclabel u:r:recovery:s0 is REQUIRED: ramdisk files are rootfs-labeled
 # at runtime (no relabel in recovery), so init refuses to exec
 # /system/bin/sh from the init domain ("incorrect label or no domain
@@ -34,14 +34,14 @@ on init
 # BCB when exiting via UI Reboot > System (verified on hardware:
 # boot-time clear makes host adb-reboot legs pass, UI exit loops),
 # so a one-time clear at boot is not enough. The watcher polls the
-# first BCB byte ('b'=0x62 means armed) every second for the whole
-# recovery session and re-clears. A single 3s delay after service
+# BCB area (any non-zero byte) every second for the whole recovery
+# session and re-clears. A single 3s delay after service
 # start covers the entry case (binary consumes BCB args
 # OTA-from-OS/--wipe_data at startup); later re-arms clear at once.
 # Literal paths only, no shell variables: init's rc property
 # expansion mangles $VAR/$(...) in service args (service exited
 # with status 6 in a restart loop when variables were used).
-service bcb_clear /system/bin/sh -c "for i in 1 2 3 4 5 6 7 8 9 10; do test -b /dev/block/bootdevice/by-name/misc && break; sleep 1; done; sleep 3; while test -b /dev/block/bootdevice/by-name/misc; do dd if=/dev/block/bootdevice/by-name/misc bs=1 count=1 2>/dev/null | od -An -tx1 | grep -q 62 && dd if=/dev/zero of=/dev/block/bootdevice/by-name/misc bs=32 count=1 conv=notrunc 2>/dev/null; sleep 1; done"
+service bcb_clear /system/bin/sh -c "for i in 1 2 3 4 5 6 7 8 9 10; do test -b /dev/block/bootdevice/by-name/misc && break; sleep 1; done; sleep 3; while test -b /dev/block/bootdevice/by-name/misc; do dd if=/dev/block/bootdevice/by-name/misc bs=1 count=832 2>/dev/null | grep -q . && dd if=/dev/zero of=/dev/block/bootdevice/by-name/misc bs=1 count=832 conv=notrunc 2>/dev/null; sleep 1; done"
     disabled
     user root
     group root
