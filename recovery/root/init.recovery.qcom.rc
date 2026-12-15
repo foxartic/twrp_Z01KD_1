@@ -43,7 +43,6 @@ on init
 # expansion mangles $VAR/$(...) in service args (service exited
 # with status 6 in a restart loop when variables were used).
 service bcb_clear /system/bin/sh -c "for i in 1 2 3 4 5 6 7 8 9 10; do test -b /dev/block/bootdevice/by-name/misc && break; sleep 1; done; sleep 3; while test -b /dev/block/bootdevice/by-name/misc; do dd if=/dev/block/bootdevice/by-name/misc bs=1 count=832 2>/dev/null | grep -q . && dd if=/dev/zero of=/dev/block/bootdevice/by-name/misc bs=1 count=832 conv=notrunc 2>/dev/null; sleep 1; done"
-    disabled
     user root
     group root
     seclabel u:r:recovery:s0
@@ -57,7 +56,8 @@ on post-fs-data
 # (gibberish filenames). The shipped vendor rc is not imported by recovery
 # init (no class_start early_hal), so define/start it explicitly.
 service keymaster-3-0 /vendor/bin/hw/android.hardware.keymaster@3.0-service
+    class early_hal
     user system
     group system drmrpc
+    onrestart restart keystore
     seclabel u:r:recovery:s0
-    disabled
