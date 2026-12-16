@@ -16,6 +16,8 @@ on init
     # hal_keymaster_default_exec, so relabel before starting the service.
     restorecon /vendor/bin/hw/android.hardware.keymaster@3.0-service
     start keymaster-3-0
+    # Same rootfs-label problem for the gatekeeper HAL binary.
+    restorecon /vendor/bin/hw/android.hardware.gatekeeper@1.0-service
     start gatekeeper-1-0
 
 # Clear a stale BCB so the next reboot (including host adb/fastboot and
