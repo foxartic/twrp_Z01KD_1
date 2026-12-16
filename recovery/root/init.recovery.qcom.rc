@@ -9,6 +9,12 @@ on init
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
     start bcb_clear
+    # This device has no vendor partition: /vendor is on the recovery ramdisk,
+    # so the keymaster binary is labelled rootfs at boot and init refuses the
+    # domain transition ("has incorrect label or no domain transition"). The
+    # ramdisk /file_contexts already maps this path to
+    # hal_keymaster_default_exec, so relabel before starting the service.
+    restorecon /vendor/bin/hw/android.hardware.keymaster@3.0-service
     start keymaster-3-0
 
 # Clear a stale BCB so the next reboot (including host adb/fastboot and
