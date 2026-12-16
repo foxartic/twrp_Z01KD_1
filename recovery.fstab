@@ -1,17 +1,14 @@
-# mount point       fstype    device                                                                flags
-/system             ext4      /dev/block/bootdevice/by-name/system                                  flags=display="System";backup=1;
-/system_image       emmc      /dev/block/bootdevice/by-name/system                                  flags=display="System image";backup=1;flashimg=1;
-/cache              ext4      /dev/block/bootdevice/by-name/cache                                   flags=display="Cache";
-# /data is FBE v1 (fileencryption=aes-256-xts:aes-256-cts:v1 in the ROM
-# fstab.qcom; software crypto, PFK/ICE off in the kernel defconfig; no
-# metadata partition on this device).
-/data               ext4      /dev/block/bootdevice/by-name/userdata                                flags=display="Data";fileencryption=aes-256-xts:aes-256-cts:v1;
-/boot               emmc      /dev/block/bootdevice/by-name/boot                                    flags=display="Boot";backup=1;flashimg=1;
-/recovery           emmc      /dev/block/bootdevice/by-name/recovery                                flags=display="Recovery";backup=1;flashimg=1;
-/misc               emmc      /dev/block/bootdevice/by-name/misc                                    flags=display="Misc";backup=1;flashimg=1;
-
-/factory        ext4      /dev/block/bootdevice/by-name/factory              flags=display="Factory";backup=1;wipeingui=0
-/persist        ext4      /dev/block/bootdevice/by-name/persist              flags=display="Persist";backup=1;wipeingui=0
-
-/external_sd    auto      /dev/block/mmcblk1p1    /dev/block/mmcblk1         flags=display="MicroSD";storage;wipeingui;removable
-/usb-otg        auto      /dev/block/sda1         /dev/block/sda             flags=display="USB OTG";storage;wipeingui;removable
+/dev/block/bootdevice/by-name/system /system ext4 ro wait
+/dev/block/bootdevice/by-name/system /system_image emmc rw wait
+/dev/block/bootdevice/by-name/cache /cache ext4 rw wait
+# /data is FBE v1: the cipher/flag string must match the ROM fstab.qcom
+# (software AES-XTS/CTS, PFK/ICE off, FBE v1). This file is parsed by
+# fs_mgr (the fscrypt code in libtwrpfscrypt looks /data up here to get the
+# encryption options and block device); TWRP's own flags live in
+# /etc/twrp.fstab, which TWRP merges on top of this file.
+/dev/block/bootdevice/by-name/userdata /data ext4 rw wait,fileencryption=aes-256-xts:aes-256-cts:v1
+/dev/block/bootdevice/by-name/boot /boot emmc rw wait
+/dev/block/bootdevice/by-name/recovery /recovery emmc rw wait
+/dev/block/bootdevice/by-name/misc /misc emmc rw wait
+/dev/block/bootdevice/by-name/factory /factory ext4 rw wait
+/dev/block/bootdevice/by-name/persist /persist ext4 rw wait

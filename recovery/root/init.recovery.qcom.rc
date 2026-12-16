@@ -9,6 +9,11 @@ on init
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
     start bcb_clear
+    # The FBE "fscrypt" keyring is normally created by vold from init's
+    # mount_all; recovery init never runs mount_all, so create it here (in
+    # init's session keyring, which recovery inherits) or fscrypt cannot
+    # install the device-encrypted key and /data stays ciphertext.
+    exec - root root -- /system/bin/sh /sbin/mk_fscrypt_keyring.sh
     # This device has no vendor partition: /vendor is on the recovery ramdisk,
     # so the keymaster binary is labelled rootfs at boot and init refuses the
     # domain transition ("has incorrect label or no domain transition"). The
