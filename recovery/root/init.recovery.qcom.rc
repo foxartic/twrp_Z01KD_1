@@ -16,6 +16,7 @@ on init
     # hal_keymaster_default_exec, so relabel before starting the service.
     restorecon /vendor/bin/hw/android.hardware.keymaster@3.0-service
     start keymaster-3-0
+    start gatekeeper-1-0
 
 # Clear a stale BCB so the next reboot (including host adb/fastboot and
 # UI Reboot > System) boots Android instead of looping back into recovery.
@@ -82,3 +83,34 @@ service keymaster-3-0 /vendor/bin/hw/android.hardware.keymaster@3.0-service
     # hardware: with this order the service stays up and registers.
     setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64
     onrestart restart keystore
+
+# Gatekeeper HAL: TWRP verifies the PIN against the gatekeeper handle when
+# unwrapping the synthetic password (this device has no weaver, so the secdis
+# path calls IGatekeeper::verify). Its TA shim gatekeeper.sdm660.so dlopens
+# libQSEEComAPI and loads the app from the firmware partitions.
+service gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service
+    class early_hal
+    user system
+    group system drmrpc
+    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64
+
+# Keystore unwraps the synthetic password blob with the auth token produced
+# by gatekeeper. TWRP starts both on demand (ctl.start): keystore first, then
+# keystore_auth once it has written /auth_token. Keystore must run as root
+# here: /data/misc has no traverse permission for the keystore user, and the
+# add_auth_token permission is checked against the *caller* (keystore_auth,
+# uid system), not the server.
+service keystore /system/bin/keystore /data/misc/keystore
+    class early_hal
+    user root
+    group root
+    seclabel u:r:recovery:s0
+    disabled
+
+service keystore_auth /system/bin/keystore_auth
+    class early_hal
+    user system
+    group root
+    seclabel u:r:recovery:s0
+    disabled
+    oneshot
