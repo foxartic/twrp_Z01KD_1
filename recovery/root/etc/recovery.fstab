@@ -1,0 +1,16 @@
+/dev/block/bootdevice/by-name/system /system ext4 ro wait
+/dev/block/bootdevice/by-name/system /system_image emmc rw wait
+/dev/block/bootdevice/by-name/cache /cache ext4 rw wait
+# /data is FBE v1: the cipher/flag string must match the ROM fstab.qcom
+# (software AES-XTS/CTS, PFK/ICE off, FBE v1). The fscrypt code in
+# libtwrpfscrypt looks /data up in the fs_mgr default fstab to get the
+# encryption options and block device, so this file must be the standard
+# fs_mgr format and must live in /etc as a real file (TWRP's own flags are
+# in /etc/twrp.fstab, which TWRP merges on top). Keeping /data first also
+# lets it decrypt before /system is mounted.
+/dev/block/bootdevice/by-name/userdata /data ext4 rw wait,fileencryption=aes-256-xts:aes-256-cts:v1
+/dev/block/bootdevice/by-name/boot /boot emmc rw wait
+/dev/block/bootdevice/by-name/recovery /recovery emmc rw wait
+/dev/block/bootdevice/by-name/misc /misc emmc rw wait
+/dev/block/bootdevice/by-name/factory /factory ext4 rw wait
+/dev/block/bootdevice/by-name/persist /persist ext4 rw wait
