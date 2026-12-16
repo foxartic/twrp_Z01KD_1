@@ -59,4 +59,10 @@ service keymaster-3-0 /vendor/bin/hw/android.hardware.keymaster@3.0-service
     class early_hal
     user system
     group system drmrpc
+    # The vendor keymaster impl is the ROM's 8.1 prebuilt and needs the ROM's
+    # 8.1 vendor libs (libsoftkeym81/libkeymport81). If /system/lib64 wins,
+    # dlopen fails with "cannot locate symbol ...SoftKeymasterContext::
+    # ParseKeyBlob..." and the HAL exits 1 in a restart loop. Verified on
+    # hardware: with this order the service stays up and registers.
+    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64
     onrestart restart keystore
