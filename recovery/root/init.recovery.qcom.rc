@@ -9,11 +9,6 @@ on init
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
     start bcb_clear
-    # The FBE "fscrypt" keyring is normally created by vold from init's
-    # mount_all; recovery init never runs mount_all, so create it here (in
-    # init's session keyring, which recovery inherits) or fscrypt cannot
-    # install the device-encrypted key and /data stays ciphertext.
-    exec - root root -- /system/bin/sh /sbin/mk_fscrypt_keyring.sh
     # This device has no vendor partition: /vendor is on the recovery ramdisk,
     # so the keymaster binary is labelled rootfs at boot and init refuses the
     # domain transition ("has incorrect label or no domain transition"). The
@@ -53,7 +48,17 @@ on init
 # Literal paths only, no shell variables: init's rc property
 # expansion mangles $VAR/$(...) in service args (service exited
 # with status 6 in a restart loop when variables were used).
-service bcb_clear /system/bin/sh -c "for i in 1 2 3 4 5 6 7 8 9 10; do test -b /dev/block/bootdevice/by-name/misc && break; sleep 1; done; sleep 3; while test -b /dev/block/bootdevice/by-name/misc; do dd if=/dev/block/bootdevice/by-name/misc bs=1 count=832 2>/dev/null | grep -q . && dd if=/dev/zero of=/dev/block/bootdevice/by-name/misc bs=1 count=832 conv=notrunc 2>/dev/null; sleep 1; done"
+# FBE: create the "fscrypt" keyring in init's session keyring before that
+# keyring is needed. vold normally does this from init's mount_all, which
+# recovery init never runs; without it fscrypt fails with "Unable to find
+# device keyring: Required key not available", the device-encrypted /data
+# key is never installed and TWRP never prompts for the PIN. The keyring
+# must be created from a process that possesses init's session keyring,
+# which every init child inherits. init's own `exec` of our script is
+# refused ("File /system/bin/sh(labeled u:object_r:rootfs:s0) has incorrect
+# label or no domain transition"), but this service runs with an explicit
+# seclabel, so the script is prepended to its command instead.
+service bcb_clear /system/bin/sh -c "sh /sbin/mk_fscrypt_keyring.sh; for i in 1 2 3 4 5 6 7 8 9 10; do test -b /dev/block/bootdevice/by-name/misc && break; sleep 1; done; sleep 3; while test -b /dev/block/bootdevice/by-name/misc; do dd if=/dev/block/bootdevice/by-name/misc bs=1 count=832 2>/dev/null | grep -q . && dd if=/dev/zero of=/dev/block/bootdevice/by-name/misc bs=1 count=832 conv=notrunc 2>/dev/null; sleep 1; done"
     user root
     group root
     seclabel u:r:recovery:s0
